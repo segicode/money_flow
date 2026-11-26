@@ -7,7 +7,7 @@
     });
 
     class App{
-        constructor(data){
+        constructor(){
             const today = new Date();
 
             this.state = STATE_LIST.FLOW;
@@ -65,12 +65,14 @@
             state_render();
             main_render(app.state);
             console.log(app);
+            init_calc_salary();
         })
         .get_all_data();
 
 
     function date_render(){
         document.getElementById("month_label").textContent =`${app.year}年${app.month}月`;
+        document.querySelector(".main-content").scrollTop = 0;
     }
 
     function state_render(){
@@ -87,6 +89,8 @@
 
         });
         document.querySelector("[data-page="+app.state+"]").classList.remove("d-none");
+
+        document.querySelector(".main-content").scrollTop = 0;
     }
 
     function main_render(state){
@@ -94,7 +98,7 @@
             case "money_flow"     : money_flow_render(); break;
             case "work_manager"   : work_manager_render(); break;
             case "pay_tracker"    : pay_tracker_render(); break;
-        //    case "data_management": data_management_render(); break;
+            case "data_management": data_management_render(); break;
         };
     }
 
@@ -111,10 +115,8 @@
         dashboard_card.classList.toggle("sticky-md-bottom", isTall);
         dashboard_card.classList.toggle("sticky-md-top", !isTall);
     }
+
     window.addEventListener("resize", dashboard_position);
-
-
-    function data_management_render(){}
 
 /*let currentPage = "home";
 

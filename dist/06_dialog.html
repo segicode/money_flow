@@ -1,18 +1,18 @@
-<div class="modal fade" id="appDialog" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
+<div class="modal fade" id="app_dialog" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
 
-      <div class="modal-header">
-        <h5 class="modal-title" id="dialogTitle"></h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+            <div class="modal-header">
+                <h5 class="modal-title" data-js="title"></h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
 
-      <div class="modal-body text-center" id="dialogBody"></div>
+            <div class="modal-body text-center" data-js="body"></div>
 
-      <div class="modal-footer" id="dialogFooter"></div>
+            <div class="modal-footer" data-js="footer"></div>
 
+        </div>
     </div>
-  </div>
 </div>
 
 <script>
@@ -38,11 +38,11 @@
 
             this.reset();
 
-            document.getElementById("dialogTitle").textContent = title;
-            document.getElementById("dialogBody").innerHTML = body;
-            document.getElementById("dialogFooter").innerHTML = footer;
+            data_js("dialog", "title").textContent = title;
+            data_js("dialog", "body").innerHTML = body;
+            data_js("dialog", "footer").innerHTML = footer;
 
-            this.modal = new bootstrap.Modal("#appDialog");
+            this.modal = new bootstrap.Modal("#app_dialog");
             this.modal.show();
 
         };
@@ -66,30 +66,28 @@
             message,
             `
             <button class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
-            <button class="btn btn-danger" id="dialogConfirm">OK</button>
+            <button class="btn btn-danger" data-js="confirm">OK</button>
             `
             );
 
-            document.getElementById("dialogConfirm").onclick=()=>{
+
+            data_js("dialog", "confirm").onclick=()=>{
                 this.close();
                 setTimeout(() => {
                     callback();                    
-                }, 100);
+                }, 200);
             };
 
         };
 
         /* modal内容更新 */
         static update(text){
-            if(!document.querySelector(".modal.show")){
+
+            this.reset();
+            setTimeout(() =>{
                 this.alert(text);
-                return;
-            };
-
-            document.getElementById("dialogBody").innerHTML = text;
-            document.getElementById("dialogFooter").innerHTML = 
-                '<button class="btn btn-primary" data-bs-dismiss="modal">OK</button>';
-
+            }, 200);
+            
         };
 
         /* loading */
@@ -151,3 +149,4 @@
 
     };
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

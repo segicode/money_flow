@@ -1,0 +1,255 @@
+<!-- 予定入力ダイアログ -->
+<div class="modal fade" id="add_schedule" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content">
+
+        <!-- ヘッダー -->
+            <div class="modal-header">
+                <div>
+                <div class="text-primary small fw-bold">WORK SCHEDULE</div>
+                <h5 class="modal-title fw-bold">Googleカレンダーへ予定入力</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- 本体 -->
+            <div class="modal-body d-flex flex-column pt-0 gap-3">
+
+                <!-- 仕事・シフト選択 -->
+                <div class="card mt-2 shadow-sm">
+
+                    <div class="card-header bg-primary-subtle">
+                        <div>追加する仕事</div>
+                    </div>
+
+                    <div class="card-body d-flex flex-column gap-3">
+
+                        <div class="d-flex flex-wrap gap-2" data-js="work_selector"></div>
+                        <div class="d-flex flex-wrap gap-2" data-js="shift_selector"></div>
+
+                    </div>
+                </div>
+
+                <!-- カレンダー上部 -->
+                <div id="calendar"></div>
+
+                <div data-js="schedules_list" class="d-flex flex-wrap justify-content-around gap-2"></div>
+
+                <template data-template="schedules_item">
+                    <div class="card bg-body-tertiary border rounded-3 flex-shrink-0" style="width: 150px;">
+                        <div class="card-body d-flex align-items-center p-1 px-2">
+
+                            <div>
+                                <div class="date text-secondary small">
+
+                                </div>
+
+                                <div class="title fw-bold small">
+
+                                </div>
+                            </div>
+
+                            <div class="ms-auto">
+                                <button class="delete btn btn-sm btn-danger">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+
+            <!-- フッター -->
+            <div class="modal-footer d-block">
+                <button class="btn btn-primary w-100 fw-bold"
+                        onclick="add_schedules_register()">
+                    Googleカレンダーに登録
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    class add_schedule_app{
+        constructor(){
+            this.id = null;
+            this.work_id = null;
+            this.work_name = null;
+            this.shift_id = null;
+            this.shift_name = null;
+
+            this.data = [];
+        }
+        chenge_work(name){
+            this.work_name = name;
+        }
+        chenge_shift(name){
+            this.shift_name = name;
+        }
+
+        get_title(){
+            return this.work_name+"\n"+this.shift_name;
+        }
+        add_data(date){
+            const randomid = crypto.randomUUID();
+
+            this.data.push({
+                id: randomid,
+                date: date,
+                work_name: this.work_name,
+                shift_name: this.shift_name
+            });
+            this.data.sort((a, b) =>{
+                return new Date(a.date) - new Date(b.date);
+            })
+
+            calendar.addEvent({
+                title: this.get_title(),
+                start: date,
+                extendedProps:{
+                    id: randomid
+                }
+            });
+        }
+
+        delete_data(id){
+            this.data = this.data.filter(item => item.id !== id);
+            
+            const event = calendar.getEvents().find(event =>{
+                return event.extendedProps.id === id;
+            });
+            if(event){
+                event.remove();
+            };
+        }
+    }
+
+    const add_schedule = new add_schedule_app();
+
+    const calendar_element = document.getElementById("calendar");
+
+    const calendar = new FullCalendar.Calendar(calendar_element, {
+        initialView: "dayGridMonth",
+        locale: "ja",
+        height: "auto",
+        expandRows: true,
+
+        headerToolbar: {
+            left: "prev",
+            center: "title",
+            right: "next"
+        },
+
+        dateClick: function(info) {
+            calendar_element.querySelectorAll(".active").forEach(el => {
+                el.classList.remove("active");
+            });
+
+            info.dayEl.classList.add("active");
+
+            if(add_schedule.work_name != null && add_schedule.shift_name != null){
+                add_schedule.add_data(info.dateStr);
+            }
+            add_schedules_list_render()
+        }
+    });
+
+    calendar.render();
+    document.getElementById("add_schedule").addEventListener("shown.bs.modal", function(){
+        calendar.render();
+        add_schedules_list_render();
+        add_schedules_btn_render();
+    })
+
+    function add_schedules_list_render(){
+        const list = data_js("add_schedule_dialog", "schedules_list")
+        const template = data_template("add_schedule_dialog", "schedules_item");
+
+        list.innerHTML= "";
+
+        add_schedule.data.forEach(item =>{
+            const clone = template.content.cloneNode(true);
+
+            clone.querySelector(".date").textContent = item.date;
+            clone.querySelector(".title").textContent = item.work_name +" "+ item.shift_name;
+            clone.querySelector(".delete").onclick =(event)=>{
+                add_schedule.delete_data(item.id);
+                event.target.closest(".card").remove();
+            };
+            list.appendChild(clone);
+        })
+    }
+
+    function add_schedules_btn_render(){
+        const work_selector = data_js("add_schedule_dialog", "work_selector");
+            work_selector.innerHTML = "";
+        const shift_selector = data_js("add_schedule_dialog", "shift_selector");
+            shift_selector.innerHTML = "";
+
+        Object.entries(app.work_data.work_obj).forEach(([work, work_value], work_index)=>{
+
+            const btn = document.createElement("button");
+                btn.textContent = work;
+                btn.dataset.work = work;
+
+                if(work_index === 0){
+                    add_schedule.chenge_work(work);
+                    btn.className = "btn btn-sm btn-outline-primary rounded-pill work_btn active";
+                } else {
+                    btn.className = "btn btn-sm btn-outline-secondary rounded-pill work_btn";
+                }
+
+                btn.addEventListener("click", function(){
+                    add_schedule.chenge_work(work);
+                    add_schedule.chenge_shift(null);
+                    work_selector.querySelectorAll(".work_btn").forEach(btn=>{
+                        const match = btn.dataset.work === add_schedule.work_name;
+                        btn.classList.toggle("btn-outline-secondary", !match);
+                        btn.classList.toggle("btn-outline-primary", match);
+                        btn.classList.toggle("active", match); 
+                    });
+
+                    shift_selector.querySelectorAll(".shift_btn").forEach(btn =>{
+                        const match = btn.dataset.work === add_schedule.work_name;
+                        btn.classList.toggle("d-none", !match);
+                    })
+                    console.log(add_schedule);
+                })
+            work_selector.appendChild(btn);
+
+            Object.entries(work_value.shift_list).forEach(([shift, shift_value], shift_index) =>{
+
+                console.log(shift, shift_value.start_time, shift_value.end_time);
+                const btn = document.createElement("button");
+                    btn.innerHTML = `
+                        <span class="fw-bold d-block text-start">${shift}</span>
+                        <small>${shift_value.start_time}-${shift_value.end_time}</small>
+                    `;
+                    btn.dataset.work = work;
+                    btn.dataset.shift = shift;
+
+                    if(work_index === 0){
+                        btn.className = "btn btn-sm btn-outline-secondary rounded-4 shift_btn";
+                    } else {
+                        btn.className = "btn btn-sm btn-outline-secondary rounded-4 shift_btn d-none";
+                    }
+
+                    btn.addEventListener("click", function(){
+                        add_schedule.chenge_shift(shift)
+                        shift_selector.querySelectorAll(".shift_btn").forEach(btn=>{
+                            const match = btn.dataset.shift === add_schedule.shift_name;
+                            btn.classList.toggle("btn-outline-secondary", !match);
+                            btn.classList.toggle("btn-outline-primary", match);
+                            btn.classList.toggle("active", match); 
+                        });
+                    })
+                shift_selector.appendChild(btn);
+            })
+        })
+        
+    }
+
+    function add_schedules_register(){
+        console.log(add_schedule.data);
+    }
+</script>

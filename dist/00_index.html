@@ -16,9 +16,9 @@
                 <?!= include("03_sidebar"); ?>
             </aside>
 
-            <main class="main-content flex-grow-1 overflow-auto px-4 py-3" style="background-color:#eef6ff;">
+            <main class="main-content flex-grow-1 overflow-auto px-4 py-3 pb-3" style="background-color:#eef6ff;">
 
-                <div data-page="money_flow" class="page d-none">
+                <div data-page="money_flow" class="page">
                    <?!= include("10_money_flow"); ?>
                 </div>
 
@@ -34,10 +34,12 @@
                    <?!= include("40_data_management"); ?>
                 </div>
 
-            </main>
-                <div class="mobile-flex">
-                    <button class="btn btn-light position-absolute bottom-0 end-0">↑</button>
+                <div data-page="tools">
+                    <?!= include("07_tools"); ?>
                 </div>
+
+            </main>            
+
         </div>
 
         <footer class="mobile-flex sticky-bottom">
@@ -46,5 +48,22 @@
 
     <?!= include("05_script"); ?>
 
+    <div data-page="dialog">
+        <?!= include("06_dialog"); ?>
+    </div>
+    
+    <div data-page="work_category_dialog">
+        <?!= include("41_category_dialog"); ?>
+    </div>
+    <div data-page="pay_category_dialog">
+        <?!= include("42_pay_category_dialog"); ?>
+    </div>
 
-    </body>
+    <div data-page="add_schedule_dialog">
+        <?!= include("43_add_schedule"); ?>
+    </div>
+    <div data-page="calc_salary">
+        <?!= include("44_calc_salary"); ?>
+    </div>
+
+</body>

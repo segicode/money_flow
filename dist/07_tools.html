@@ -1,0 +1,48 @@
+<div class="tools mobile-flex flex-column align-items-end gap-2 position-fixed"
+    style="bottom: 70px; right: 20px;">
+
+    <button class="btn btn-light btn-outline-primary rounded-pill shadow tools-switch tools-hidden"
+            onclick="open_add_schedules()">📅予定入力</button>
+
+    <button class="btn btn-light btn-outline-primary rounded-pill shadow tools-switch tools-hidden"
+            onclick="open_calc_salary_tools()">💴給与計算</button>
+        
+    
+    <button class="btn btn-primary rounded-circle shadow fs-4
+                    d-flex justify-content-center align-items-center"
+            style="width: 48px; height: 48px;"
+            onclick="switch_tools()">⚙️</button>
+
+</div>
+
+<script>        
+    let scrollTimer;
+
+    document.querySelector(".main-content").addEventListener("scroll", () => {
+        const tools = document.querySelector(".tools");
+
+        tools.classList.add("tools-hidden");
+
+        clearTimeout(scrollTimer);
+
+        scrollTimer = setTimeout(() => {
+            tools.classList.remove("tools-hidden");
+        }, 1000);
+    });
+
+    function switch_tools(){
+        document.querySelectorAll(".tools-switch").forEach((element) =>{
+            element.classList.toggle("tools-hidden")
+        });
+    }
+
+    function open_add_schedules(){
+        new bootstrap.Modal("#add_schedule").show();
+        calendar.updateSize();
+    }
+
+    function open_calc_salary_tools(){
+        new bootstrap.Modal("#calc_salary").show();
+        render_calc_salary();
+    }
+</script>

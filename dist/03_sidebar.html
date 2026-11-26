@@ -1,6 +1,11 @@
-<div class="d-flex flex-column p-3 gap-2 w-100">
+<div class="d-flex flex-column px-3 pb-3 pt-2 gap-2 w-100" style="background-color: #f8f9fa;">
+
+    <div class="mx-1 rounded-pill text-secondary small fw-bold">
+        PAGES
+    </div>
+
     <button 
-        class="btn nav-btn"
+        class="btn btn-light rounded-pill nav-btn"
         data-state="money_flow"
         onclick="app.change_state(STATE_LIST.FLOW)">
 
@@ -9,7 +14,7 @@
     </button>
 
     <button 
-        class="btn nav-btn"
+        class="btn btn-light rounded-pill nav-btn"
         data-state="work_manager"
         onclick="app.change_state(STATE_LIST.WORK)">
 
@@ -18,7 +23,7 @@
     </button>
 
     <button 
-        class="btn nav-btn"
+        class="btn btn-light rounded-pill nav-btn"
         data-state="pay_tracker"
         onclick="app.change_state(STATE_LIST.PAY)">
 
@@ -27,16 +32,42 @@
     </button>
 
     <button 
-        class="btn nav-btn"
+        class="btn btn-light rounded-pill nav-btn"
         data-state="data_management"
         onclick="app.change_state(STATE_LIST.DATA)">
 
         🗄管理
     </button>
+    
+    <div class="border-bottom border-secondary pt-2 w-100"></div>
+    
+    <div class="mx-1 rounded-pill text-secondary small fw-bold">
+        TOOLS
+    </div>
+
+    <button 
+        class="btn btn-light rounded-pill"
+        onclick="open_add_schedule()">
+        📅予定入力
+    </button>
+
+    <button class="btn btn-light rounded-pill"
+        onclick="">💴給与計算</button>
 
     <div class="mt-auto">
-        <button class="btn btn-primary w-100">
+        <button class="btn btn-primary w-100" onclick="loading()">
             ＋追加する
         </button>
     </div>
+
 </div>
+<script>
+    function loading(){
+        Dialog.confirm("3秒タイマー始めますか？", ()=>{
+            Dialog.loading("3秒待ってね...");
+            setTimeout(() =>{
+                Dialog.update("3秒経ったよ");
+            }, 3000);
+        })
+    }
+</script>

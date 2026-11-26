@@ -1,0 +1,152 @@
+<div class="modal fade" id="pay_category_dialog" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 p-3 gap-3 p-md-4">
+
+            <!-- ヘッダー -->
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small fw-bold text-primary"
+                        style="letter-spacing: 2px;">
+                        CATEGORY SETTINGS
+                    </div>
+                    <h5 class="fw-bold mb-0">収入カテゴリを編集</h5>
+                </div>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- 仕事情報 -->
+            <div class="card bg-body-tertiary">
+                <div class="card-body">
+
+                    <div class="d-flex gap-3">
+                        <div class="flex-fill">
+                            <label class="form-label small fw-semibold text-secondary ps-2">仕事名</label>
+                            <input data-js="name" type="text" class="form-control rounded-4">
+                        </div>
+
+                        <div class="flex-fill">
+                            <label class="form-label small fw-semibold text-secondary ps-2">識別カラー</label>
+                            <div class="d-flex align-items-center gap-3 bg-white border rounded-4 p-2">
+                            <input data-js="color" type="color" class="form-control form-control-color">
+                            <small data-js="color_text" class="text-secondary"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- シフト設定 -->
+            <div class="card bg-body-tertiary">
+
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">店一覧</div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill"
+                                onclick="pay_dialog_add_store()">
+                            ＋ 店追加
+                        </button>
+                    </div>
+                </div>
+
+                <div data-js="store_list" class="d-flex flex-column"></div>
+
+                <template data-template="store_item">
+                    <div class="store_item">
+                        <hr class="my-0">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <div class="d-flex flex-fill flex-nowrap gap-4 align-items-end">
+                                    <div class="flex-grow-1">
+                                        <label class="form-label small text-secondary ps-2">店名</label>
+                                        <input type="text" class="store form-control rounded-4">
+                                    </div>
+                                    <button type="button" class="btn btn-danger"
+                                            onclick="this.closest('.store_item').remove()">✕</button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+
+            <!-- フッター -->
+            <div class="d-flex gap-2">
+                <button type="button"
+                        class="btn btn-light border rounded-4 flex-fill"
+                        data-bs-dismiss="modal">
+                キャンセル
+                </button>
+
+                <button type="button" class="btn btn-primary rounded-4 flex-fill fw-bold"
+                        onclick="pay_dialog_save()">
+                ✓ 変更を保存
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    let category_name = null;
+    function pay_dialog_render(){
+        pay_dialog_shift_render();
+    }
+    function pay_dialog_shift_render(){
+        const category_data = app.pay_data.category_obj[category_name];
+        data_js("pay_category_dialog", "name").value = category_name;
+        data_js("pay_category_dialog", "color").value = category_data.color;
+        data_js("pay_category_dialog", "color_text").textContent = category_data.color;
+
+        const store_list = data_js("pay_category_dialog", "store_list");
+        const template = data_template("pay_category_dialog", "store_item");
+
+        store_list.innerHTML = "";
+        category_data.data.forEach(store =>{
+            const clone = template.content.cloneNode(true);
+            clone.querySelector(".store").value = store;
+            store_list.appendChild(clone);
+        })
+    }
+
+    function pay_dialog_add_store(){
+        const template = data_template("pay_category_dialog", "store_item");
+        const clone = template.content.cloneNode(true);
+        const shift_list = data_js("pay_category_dialog", "store_list");
+        shift_list.appendChild(clone);
+    }
+
+
+    function pay_dialog_save(){
+        Dialog.loading("保存中...");
+        const data = null;
+
+        const name = data_js("pay_category_dialog", "name").value;
+        const color = data_js("pay_category_dialog", "color").value;
+
+        const pay_data = [name, color];
+        const store_list = [];
+
+        const store_element = document.querySelectorAll(".store_item");
+        store_element.forEach((element) =>{
+            const store = element.querySelector(".store").value;
+            store_list.push(store);
+        })
+        console.log(pay_data, store_list);
+        google.script.run
+            .withSuccessHandler(data =>{
+                app.pay_data.category_obj = data;
+                app.change_state(STATE_LIST.DATA)
+                Dialog.update("保存されました。");
+                console.log(app.pay_data);
+            })
+            .pay_dialog_save(data);
+        }
+</script>

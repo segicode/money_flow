@@ -1,0 +1,138 @@
+<!-- 予定入力ダイアログ -->
+<div class="modal fade" id="calc_salary" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content">
+
+        <!-- ヘッダー -->
+            <div class="modal-header">
+                <div>
+                <div class="text-primary small fw-bold">CALCULATE SALARY</div>
+                <h5 class="modal-title fw-bold">給料計算</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- 本体 -->
+            <div class="modal-body d-flex flex-column pt-0 gap-3">
+                <div class="card mt-2 shadow-sm">
+                    
+                    <div class="card-header bg-primary-subtle">
+                        <div>計算する対象</div>
+                    </div>
+
+                    <div class="card-body d-flex flex-column gap-3">
+
+                        <div class="d-flex flex-wrap gap-2 align-items-end" data-js="date_selector">
+                            <div class="flex-fill d-flex flex-column gap-1">
+                                <label >開始日</label>
+                                <input class="ms-1 form-control" type="date" data-js="start_date">
+                            </div>
+                            <div class="ps-2 pb-2">～</div>
+                            <div class="flex-fill d-flex flex-column gap-1">
+                                <label >終了日</label>
+                                <input class="ms-1 form-control" type="date" data-js="end_date">
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2" data-js="work_selector"></div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    class calc_salary_app{
+
+        constructor(){
+            this.start_date = null;
+            this.end_date = null;
+            this.work_select = null;
+        }
+    }
+    
+
+    function init_calc_salary(){
+        const calc_salary = new calc_salary_app();
+        init_date_calc_salary();
+        render_btn_calc_salary();
+        render_main_calc_salary();
+        data_js("calc_salary", "date_selector").addEventListener("change", ()=>{
+            updata_date_calc_salary();
+            render_main_calc_salary();
+        });
+        data_js("calc_salary", "work_selector").addEventListener("click" , ()=>{
+            render_main_calc_salary();
+        });
+    }
+
+    function render_calc_salary(){
+        render_btn_calc_salary();
+        render_main_calc_salary();
+    }
+
+    function init_date_calc_salary(){
+        const today = new Date();
+
+        const start_date    = new Date(today.getFullYear(), today.getMonth(), 1).toLocaleDateString("sv-SE");
+        const end_date      = new Date(today.getFullYear(), today.getMonth()+1, 0).toLocaleDateString("sv-SE");
+
+        calc_salary.start_date  = start_date;
+        calc_salary.end_date    = end_date;
+        
+        data_js("calc_salary", "start_date").value  = calc_salary.start_date;
+        data_js("calc_salary", "end_date").value    = calc_salary.end_date;
+    }
+
+    function updata_date_calc_salary(){
+        calc_salary.start_date  = data_js("calc_salary", "start_date").value;
+        calc_salary.end_date    = data_js("calc_salary", "end_date").value;
+    }
+    
+    function render_btn_calc_salary(){
+        const work_selector = data_js("calc_salary", "work_selector");
+        work_selector.innerHTML ="";
+
+        const btn = document.createElement("button");
+            btn.textContent = "すべて";
+            btn.dataset.work = "すべて";
+            calc_salary.work_select = "すべて";            
+            btn.className = "btn btn-sm btn-outline-primary rounded-pill work_btn active";
+            btn.addEventListener("click", function(){
+                calc_salary.work_select = "すべて";
+                work_selector.querySelectorAll(".work_btn").forEach(btn =>{
+                    const match = calc_salary.work_select === btn.dataset.work;
+                    btn.classList.toggle("btn-outline-secondary", !match);
+                    btn.classList.toggle("btn-outline-primary", match);
+                    btn.classList.toggle("active", match); 
+                })                    
+            })
+        work_selector.appendChild(btn);
+
+        Object.keys(app.work_data.work_obj).forEach((work) =>{
+            const btn = document.createElement("button");
+                btn.textContent = work;
+                btn.dataset.work = work;
+                btn.className = "btn btn-sm btn-outline-secondary rounded-pill work_btn";
+                btn.addEventListener("click", function(){
+                    calc_salary.work_select = work;
+                    work_selector.querySelectorAll(".work_btn").forEach(btn =>{
+                        const match = calc_salary.work_select === btn.dataset.work;
+                        btn.classList.toggle("btn-outline-secondary", !match);
+                        btn.classList.toggle("btn-outline-primary", match);
+                        btn.classList.toggle("active", match); 
+                    })                    
+                })
+            work_selector.appendChild(btn);
+        })
+    }
+
+    function render_main_calc_salary(){
+        const data = app.work_data.carender_data.filter(row =>{
+            const format_date = row[1].replaceAll("/","-");
+            return format_date >= calc_salary.start_date && format_date <= calc_salary.end_date;
+        })
+        console.log(calc_salary.start_date, calc_salary.end_date, calc_salary.work_select);
+    }
+</script>

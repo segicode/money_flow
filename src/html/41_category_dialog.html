@@ -1,0 +1,200 @@
+<div class="modal fade" id="work_category_dialog" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 p-3 gap-3 p-md-4">
+
+            <!-- ヘッダー -->
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small fw-bold text-primary"
+                        style="letter-spacing: 2px;">
+                        CATEGORY SETTINGS
+                    </div>
+                    <h5 class="fw-bold mb-0">収入カテゴリを編集</h5>
+                </div>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- 仕事情報 -->
+            <div class="card bg-body-tertiary">
+                <div class="card-body">
+
+                    <div class="d-flex gap-3">
+                        <div class="flex-fill">
+                            <label class="form-label small fw-semibold text-secondary ps-2">仕事名</label>
+                            <input data-js="name" type="text" class="form-control rounded-4">
+                        </div>
+
+                        <div class="flex-fill">
+                            <label class="form-label small fw-semibold text-secondary ps-2">時給</label>
+                            <div class="input-group">
+                                <input data-js="hour_wage" type="number" class="form-control rounded-start-4">
+                                <span class="input-group-text rounded-end-4">円</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- シフト設定 -->
+            <div class="card bg-body-tertiary">
+
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">シフト設定</div>
+                            <small class="text-secondary">
+                            シフト名と通常の勤務時間
+                            </small>
+                        </div>
+
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill"
+                                onclick="work_dialog_add_shift()">
+                            ＋ シフト追加
+                        </button>
+                    </div>
+                </div>
+
+                <div data-js="shift_list" class="d-flex flex-column"></div>
+
+                <template data-template="shift_item">
+                    <div class="shift_item">
+                        <hr class="my-0">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <div class="d-flex flex-fill flex-nowrap gap-4 align-items-end">
+                                    <div class="flex-grow-1">
+                                        <label class="form-label small text-secondary ps-2">シフト名</label>
+                                        <input type="text" class="name form-control rounded-4">
+                                    </div>
+                                    <button type="button" class="btn btn-danger d-lg-none"
+                                            onclick="this.closest('.shift_item').remove()">✕</button>
+                                </div>
+                                
+                                <div class="d-flex flex-fill flex-nowrap gap-2 align-items-end">
+                                    <div class="flex-fill">
+                                        <label class="form-label small text-secondary ps-2">開始</label>
+                                        <input type="time" class="start_time form-control rounded-4">
+                                    </div>
+                                        <span class="text-secondary pb-2">～</span>
+                                    <div class="flex-fill">
+                                        <label class="form-label small text-secondary ps-2">終了</label>
+                                        <input type="time" class="end_time form-control rounded-4">
+                                    </div>
+                                    <button type="button" class="btn btn-danger ms-4 d-none d-lg-block"
+                                            onclick="this.closest('.shift_item').remove()">✕</button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+
+            <!-- 識別カラー・カレンダーID -->
+            <div class="card bg-body-tertiary">
+                <div class="card-body">
+                    <div class="d-flex flex-column flex-lg-row gap-3">
+
+                        <div class="flex-fill">
+                            <label class="form-label small fw-semibold text-secondary ps-2">識別カラー</label>
+                            <div class="d-flex align-items-center gap-3 bg-white border rounded-4 p-2">
+                            <input data-js="color" type="color" class="form-control form-control-color">
+                            <small data-js="color_text" class="text-secondary"></small>
+                            </div>
+                        </div>
+
+                        <div class="flex-fill">
+                            <label class="form-label small fw-semibold text-secondary ps-2">カレンダーID</label>
+                            <input data-js="carender_id" type="text" class="form-control rounded-4">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- フッター -->
+            <div class="d-flex gap-2">
+                <button type="button"
+                        class="btn btn-light border rounded-4 flex-fill"
+                        data-bs-dismiss="modal">
+                キャンセル
+                </button>
+
+                <button type="button" class="btn btn-primary rounded-4 flex-fill fw-bold"
+                        onclick="work_dialog_save()">
+                ✓ 変更を保存
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    let work_name = null;
+    function work_dialog_render(){
+        work_dialog_shift_render();
+    }
+    function work_dialog_shift_render(){
+        const work_data = app.work_data.work_obj[work_name];
+        data_js("work_category_dialog", "name").value = work_name;
+        data_js("work_category_dialog", "hour_wage").value = work_data.hour_wage;
+        data_js("work_category_dialog", "color").value = work_data.color;
+        data_js("work_category_dialog", "color_text").textContent = work_data.color;
+        data_js("work_category_dialog", "carender_id").value = work_data.carender_id;
+
+        const shift_list = data_js("work_category_dialog", "shift_list");
+        const template = data_template("work_category_dialog", "shift_item");
+
+        shift_list.innerHTML = "";
+        Object.entries(work_data.shift_list).forEach(([key, value]) =>{
+            const clone = template.content.cloneNode(true);
+            clone.querySelector(".name").value = key;
+            clone.querySelector(".start_time").value = value.start_time;
+            clone.querySelector(".end_time").value = value.end_time;
+            shift_list.appendChild(clone);
+        })
+    }
+
+    function work_dialog_add_shift(){
+        const template = data_template("work_category_dialog", "shift_item");
+        const clone = template.content.cloneNode(true);
+        const shift_list = data_js("work_category_dialog", "shift_list");
+        shift_list.appendChild(clone);
+    }
+
+
+    function work_dialog_save(){
+        Dialog.loading("保存中...");
+        const data = null;
+
+        const name = data_js("work_category_dialog", "name").value;
+        const hour_wage = data_js("work_category_dialog", "hour_wage").value;
+        const color = data_js("work_category_dialog", "color").value;
+        const carender_id = data_js("work_category_dialog", "carender_id").value;
+
+        const work_data = [name, hour_wage, color, carender_id];
+        console.log(work_data);
+        const shift_list = [];
+
+        const shift_element = document.querySelectorAll(".shift_item");
+        shift_element.forEach((element) =>{
+            const shift_name = element.querySelector(".name").value;
+            const start_time = element.querySelector(".start_time").value;
+            const end_time = element.querySelector(".end_time").value;
+            shift_list.push([shift_name, start_time, end_time]);
+        })
+        console.log(work_data, shift_list);
+        google.script.run
+            .withSuccessHandler(data =>{
+                app.work_data.work_obj = data;
+                app.change_state(STATE_LIST.DATA)
+                Dialog.update("保存されました。");
+                console.log(app.work_data);
+            })
+            .work_dialog_save(data);
+        }
+</script>
